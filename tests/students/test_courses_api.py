@@ -82,14 +82,15 @@ def test_patch_course(client, course_factory,student_factory):
             }
         ]
     }
-   students = student_factory(_quantity=2)
    course = course_factory()
 
    response_get = client.get(f'/api/v1/courses/?id={course.id}')
-   response = client.patch(f'/api/v1/courses/?id={course.id}', data=json.dumps(data_course), content_type='application/json')
+   response = client.patch(f'/api/v1/courses/{course.id}/', data=json.dumps(data_course), content_type='application/json')
 
    assert response_get.status_code == 200
    assert response.status_code == 200
+   data = response.json()
+   assert data['name'] == data_course.get('name')
 
 
 @pytest.mark.django_db
@@ -97,7 +98,7 @@ def test_delete_course(client, course_factory):
     course = course_factory()
 
     response_get = client.get(f'/api/v1/courses/?id={course.id}')
-    response = client.delete(f'/api/v1/courses/?id={course.id}')
+    response = client.delete(f'/api/v1/courses/{course.id}/')
 
     assert response_get.status_code == 200
     assert response.status_code == 204

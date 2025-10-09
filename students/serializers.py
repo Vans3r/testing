@@ -9,15 +9,8 @@ class StudentSerializer(serializers.ModelSerializer):
         fields = ('name', 'birth_date')
 
 class CourseSerializer(serializers.ModelSerializer):
-    students = StudentSerializer(many=True)
+    students = StudentSerializer(many=True, read_only=True)
     class Meta:
         model = Course
         fields = ("id", "name", "students")
-
-    def create(self, validated_data):
-        students_data = validated_data.pop('students')
-        course = Course.objects.create(**validated_data)
-        for student_data in students_data:
-            Student.objects.create(course=course, **student_data)
-        return course
 
